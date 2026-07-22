@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Parfums</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --noir: #0a0a0a;
+  --noir-profond: #050505;
+  --creme: #f4efe6;
+  --creme-fonce: #e8e0d0;
+  --argent: #c9c4b8;
+  --texte-clair: #e8e0d0;
+  --texte-argent: #a8a396;
+  --transition: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--noir);
+  color: var(--texte-clair);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+body { background: radial-gradient(ellipse at center, #0f0f0f 0%, var(--noir-profond) 100%); }
+
+/* Écran de chargement */
+.loader {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: var(--noir);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease;
+}
+.loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.loader-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 20px;
+  color: var(--texte-argent);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.header { padding: 32px 24px 20px; transition: transform 0.35s ease-out; }
+.header.hidden { transform: translateY(-100%); }
+
+.search-wrapper { position: relative; }
+.search-input {
+  width: 100%;
+  padding: 14px 20px 14px 46px;
+  background: transparent;
+  border: 1px solid rgba(201, 196, 184, 0.25);
+  border-radius: 30px;
+  color: var(--texte-clair);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: 0.5px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.search-input:focus { border-color: rgba(201, 196, 184, 0.5); }
+.search-input::placeholder { color: var(--texte-argent); opacity: 0.7; }
+
+.search-icon {
+  position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; stroke: var(--texte-argent); fill: none; stroke-width: 1.5;
+}
+
+.compteur {
+  padding: 8px 28px 16px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 13px;
+  color: var(--texte-argent);
+  letter-spacing: 0.8px;
+}
+
+.chips-container {
+  padding: 0 24px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 16px;
+  background: var(--creme);
+  border-radius: 20px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  color: #1a1a1a;
+  animation: chipIn 0.3s ease-out;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+@keyframes chipIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.chip-close {
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(26, 26, 26, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  color: #1a1a1a;
+  transition: background 0.2s;
+}
+.chip-close:active { background: rgba(26, 26, 26, 0.2); }
+
+.grille {
+  padding: 0 20px 120px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.carte {
+  background: var(--creme);
+  border-radius: 3px;
+  padding: 32px 18px 24px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.35s var(--transition);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+  animation: fadeInUp 0.5s ease-out backwards;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.carte:active { transform: scale(0.97); }
+
+.carte-marque {
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+  color: #7a7466;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.carte-nom {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: #1a1a1a;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+  margin-bottom: 12px;
+  flex: 1;
+}
+
+.carte-info {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  color: #7a7466;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
+}
+
+.carte-senteurs {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 13px;
+  color: #5a5449;
+  line-height: 1.3;
+  letter-spacing: 0.3px;
+}
+
+.carte-senteurs .sep { margin: 0 6px; opacity: 0.4; }
+
+/* Bouton hamburger */
+.hamburger-btn {
+  position: fixed;
+  right: 0;
+  top: 45%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 60px;
+  background: rgba(244, 239, 230, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(201, 196, 184, 0.25);
+  border-right: none;
+  border-radius: 22px 0 0 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: opacity 0.3s, background 0.3s;
+}
+.hamburger-btn.dimmed { opacity: 0.35; }
+.hamburger-btn.on-white {
+  background: rgba(10, 10, 10, 0.9);
+  border-color: rgba(26, 26, 26, 0.3);
+}
+
+.hamburger-lines { display: flex; flex-direction: column; gap: 4px; }
+.hamburger-lines span {
+  width: 18px; height: 1px;
+  background: var(--texte-clair);
+  transition: background 0.3s;
+}
+.hamburger-btn.on-white .hamburger-lines span { background: var(--creme); }
+
+/* Backdrop du panneau */
+.panneau-backdrop {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(5, 5, 5, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 85;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.panneau-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.panneau {
+  position: fixed;
+  top: 5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90vw;
+  height: 90vh;
+  max-width: 500px;
+  background: var(--creme);
+  z-index: 90;
+  border-radius: 12px;
+  clip-path: circle(0px at 100% 45%);
+  transition: clip-path 0.55s cubic-bezier(0.77, 0, 0.175, 1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.panneau.open { clip-path: circle(150% at 100% 45%); }
+
+.panneau-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.06);
+  flex-shrink: 0;
+}
+
+.panneau-titre {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 14px;
+  color: #7a7466;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.panneau-close {
+  width: 32px; height: 32px;
+  border: none; background: transparent;
+  cursor: pointer;
+  color: #1a1a1a;
+  font-size: 26px; line-height: 1;
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.2s;
+}
+.panneau-close:active { opacity: 0.5; }
+
+.panneau-content {
+  opacity: 0;
+  transition: opacity 0.4s ease 0.3s;
+  overflow-y: auto;
+  flex: 1;
+  padding: 8px 24px 24px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panneau.open .panneau-content { opacity: 1; }
+
+.categorie { border-bottom: 1px solid rgba(26, 26, 26, 0.08); }
+.categorie:last-child { border-bottom: none; }
+
+.categorie-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 4px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.categorie-header:active { opacity: 0.6; }
+
+.categorie-nom {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 26px;
+  color: #1a1a1a;
+  letter-spacing: 1.5px;
+}
+
+.categorie-chevron {
+  color: #7a7466;
+  font-size: 18px;
+  transition: transform 0.35s ease;
+}
+
+.categorie.open .categorie-chevron { transform: rotate(90deg); }
+
+.categorie-liste {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+
+.categorie.open .categorie-liste { max-height: 400px; }
+
+.categorie-liste-inner {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px 0 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.categorie-liste-inner::-webkit-scrollbar { width: 4px; }
+.categorie-liste-inner::-webkit-scrollbar-track { background: transparent; }
+.categorie-liste-inner::-webkit-scrollbar-thumb {
+  background: rgba(26, 26, 26, 0.15);
+  border-radius: 4px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 8px 14px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.option:active { background: rgba(26, 26, 26, 0.04); }
+
+.option-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 18px;
+  color: #2a2a2a;
+  letter-spacing: 0.5px;
+  text-transform: capitalize;
+}
+
+.option-check {
+  width: 18px; height: 18px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  margin-right: 8px;
+}
+
+.option.selected .option-check { opacity: 1; }
+.option-check svg {
+  width: 100%; height: 100%;
+  stroke: #1a1a1a;
+  stroke-width: 1.5;
+  fill: none;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(5, 5, 5, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+.modal {
+  background: var(--creme);
+  border-radius: 8px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 40px 28px 32px;
+  transform: scale(0.85);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+.modal-overlay.open .modal { transform: scale(1); }
+
+.modal-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 32px; height: 32px;
+  border: none; background: transparent;
+  cursor: pointer;
+  color: #7a7466;
+  font-size: 26px; line-height: 1;
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+}
+
+.modal-marque {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  color: #7a7466;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.modal-nom {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: 34px;
+  color: #1a1a1a;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  margin-bottom: 6px;
+}
+
+.modal-sous-titre {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  color: #7a7466;
+  letter-spacing: 1px;
+  margin-bottom: 28px;
+  text-transform: uppercase;
+}
+
+.modal-section { margin-bottom: 24px; }
+
+.modal-section-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  color: #7a7466;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.modal-section-contenu {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 17px;
+  color: #2a2a2a;
+  line-height: 1.5;
+}
+.modal-section-contenu.italic { font-style: italic; color: #4a4439; text-transform: capitalize; }
+
+.modal-description {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 15px;
+  color: #2a2a2a;
+  line-height: 1.55;
+  padding: 20px 0;
+  border-top: 1px solid rgba(26, 26, 26, 0.08);
+  border-bottom: 1px solid rgba(26, 26, 26, 0.08);
+  margin-bottom: 28px;
+}
+
+.modal-link {
+  display: block;
+  text-align: center;
+  padding: 16px;
+  background: transparent;
+  border: 1px solid #1a1a1a;
+  color: #1a1a1a;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.3s, color 0.3s;
+}
+.modal-link:active { background: #1a1a1a; color: var(--creme); }
+
+.modal-link .arrow {
+  display: inline-block;
+  margin-left: 8px;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--texte-argent);
+  font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-text">Parfums</div>
+</div>
+
+<div class="header" id="header">
+  <div class="search-wrapper">
+    <svg class="search-icon" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"/>
+      <line x1="16" y1="16" x2="21" y2="21"/>
+    </svg>
+    <input type="text" class="search-input" id="search" placeholder="Rechercher">
+  </div>
+</div>
+
+<div class="compteur" id="compteur">Chargement…</div>
+
+<div class="chips-container" id="chips"></div>
+
+<div class="grille" id="grille"></div>
+
+<button class="hamburger-btn" id="hamburger" aria-label="Ouvrir les filtres">
+  <div class="hamburger-lines">
+    <span></span><span></span><span></span>
+  </div>
+</button>
+
+<div class="panneau-backdrop" id="panneau-backdrop"></div>
+
+<div class="panneau" id="panneau">
+  <div class="panneau-header">
+    <div class="panneau-titre">Affiner</div>
+    <button class="panneau-close" id="panneau-close" aria-label="Fermer">×</button>
+  </div>
+  <div class="panneau-content" id="panneau-content">
+    <!-- Le contenu sera généré dynamiquement -->
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modal-close">×</button>
+    <div class="modal-marque" id="modal-marque"></div>
+    <h2 class="modal-nom" id="modal-nom"></h2>
+    <div class="modal-sous-titre" id="modal-sous-titre"></div>
+    <div class="modal-section">
+      <div class="modal-section-label">Senteur</div>
+      <div class="modal-section-contenu italic" id="modal-senteur"></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-label">Notes dominantes</div>
+      <div class="modal-section-contenu" id="modal-notes"></div>
+    </div>
+    <div class="modal-description" id="modal-description"></div>
+    <a href="#" class="modal-link" id="modal-link" target="_blank" rel="noopener">
+      Découvrir sur le site officiel <span class="arrow">→</span>
+    </a>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONFIGURATION
+// ═══════════════════════════════════════════════════════════
+
+// URL du Google Sheets publié en CSV
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR8B-EMbXi338PtZlB3gB67-L6cG6HbIFzqpAmpwsE7jwxaxAantl5TJtRrReS2gPqc7D837RxALD_a/pub?gid=0&single=true&output=csv";
+
+// Sites officiels des marques (pour redirection Google)
+const brandSite = {
+  'YSL': 'yslbeauty.com',
+  'Chanel': 'chanel.com',
+  'Dior': 'dior.com',
+  'Lancome': 'lancome.fr',
+  'Hermes': 'hermes.com',
+  'Armani': 'armanibeauty.com',
+  'Givenchy': 'givenchybeauty.com',
+  'Guerlain': 'guerlain.com',
+  'Hugo Boss': 'hugoboss.com',
+  'Burberry': 'burberry.com',
+  'Chloe': 'chloe.com',
+  'Prada': 'pradabeauty.com',
+  'Mugler': 'mugler.com',
+  'Kenzo': 'kenzoparfums.com',
+  'Montblanc': 'montblanc.com',
+  'Valentino': 'valentino-beauty.com',
+  'Gucci': 'gucci.com',
+  'Calvin Klein': 'calvinklein.com',
+  'Narciso Rodriguez': 'narcisorodriguez.com',
+  'Viktor & Rolf': 'viktor-rolf.com'
+};
+
+// Affichage des marques avec accents corrects
+const brandDisplay = {
+  'Lancome': 'Lancôme',
+  'Hermes': 'Hermès',
+  'Chloe': 'Chloé'
+};
+
+// Ordre de popularité des marques (pour tri par défaut)
+const brandPopularity = {
+  'Dior': 1, 'Chanel': 2, 'YSL': 3, 'Armani': 4, 'Lancome': 5,
+  'Hermes': 6, 'Givenchy': 7, 'Guerlain': 8, 'Hugo Boss': 9,
+  'Burberry': 10, 'Chloe': 11, 'Prada': 12, 'Mugler': 13,
+  'Kenzo': 14, 'Montblanc': 15, 'Valentino': 16, 'Gucci': 17,
+  'Calvin Klein': 18, 'Narciso Rodriguez': 19, 'Viktor & Rolf': 20
+};
+
+// ═══════════════════════════════════════════════════════════
+// CHARGEMENT DES DONNÉES DEPUIS GOOGLE SHEETS
+// ═══════════════════════════════════════════════════════════
+
+let parfums = [];
+let activeFilters = { genre: [], marque: [], senteur: [] };
+
+// Parseur CSV (gère les virgules dans les cellules entre guillemets)
+function parseCSV(text) {
+  const rows = [];
+  let currentRow = [];
+  let currentCell = '';
+  let insideQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const nextChar = text[i + 1];
+
+    if (char === '"' && insideQuotes && nextChar === '"') {
+      currentCell += '"';
+      i++;
+    } else if (char === '"') {
+      insideQuotes = !insideQuotes;
+    } else if (char === ',' && !insideQuotes) {
+      currentRow.push(currentCell);
+      currentCell = '';
+    } else if ((char === '\n' || char === '\r') && !insideQuotes) {
+      if (char === '\r' && nextChar === '\n') i++;
+      currentRow.push(currentCell);
+      if (currentRow.some(c => c.trim() !== '')) rows.push(currentRow);
+      currentRow = [];
+      currentCell = '';
+    } else {
+      currentCell += char;
+    }
+  }
+  if (currentCell !== '' || currentRow.length > 0) {
+    currentRow.push(currentCell);
+    if (currentRow.some(c => c.trim() !== '')) rows.push(currentRow);
+  }
+  return rows;
+}
+
+async function loadParfums() {
+  try {
+    const response = await fetch(SHEET_URL);
+    if (!response.ok) throw new Error('Erreur de chargement');
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+    
+    if (rows.length < 2) throw new Error('Aucune donnée');
+    
+    // Ignorer l'en-tête (première ligne)
+    parfums = rows.slice(1).map(row => ({
+      marque: (row[0] || '').trim(),
+      nom: (row[1] || '').trim(),
+      type: (row[2] || '').trim(),
+      contenance: (row[3] || '').trim(),
+      genre: (row[4] || '').trim(),
+      senteurs: (row[5] || '').split(',').map(s => s.trim().toLowerCase()).filter(s => s),
+      notes: (row[6] || '').trim(),
+      description: (row[7] || '').trim(),
+      quantite: parseInt(row[8]) || 1
+    })).filter(p => p.marque && p.nom); // Ignorer les lignes vides
+    
+    // Tri par popularité de marque puis nom
+    parfums.sort((a, b) => {
+      const popA = brandPopularity[a.marque] || 99;
+      const popB = brandPopularity[b.marque] || 99;
+      if (popA !== popB) return popA - popB;
+      return a.nom.localeCompare(b.nom);
+    });
+    
+    initFilters();
+    renderGrille(parfums);
+    
+    // Cacher le loader
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+    }, 300);
+  } catch (err) {
+    console.error('Erreur:', err);
+    document.getElementById('compteur').textContent = 'Erreur de chargement';
+    document.getElementById('grille').innerHTML = 
+      '<div class="empty">Impossible de charger les parfums. Vérifiez la connexion internet.</div>';
+    document.getElementById('loader').classList.add('hidden');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// INITIALISATION DES FILTRES
+// ═══════════════════════════════════════════════════════════
+
+function initFilters() {
+  // Récupérer les valeurs uniques
+  const genres = [...new Set(parfums.map(p => p.genre).filter(g => g))].sort();
+  const marques = [...new Set(parfums.map(p => p.marque).filter(m => m))]
+    .sort((a, b) => (brandPopularity[a] || 99) - (brandPopularity[b] || 99));
+  const senteurs = [...new Set(parfums.flatMap(p => p.senteurs).filter(s => s))].sort();
+  
+  const panneauContent = document.getElementById('panneau-content');
+  panneauContent.innerHTML = `
+    <div class="categorie" data-cat="genre">
+      <div class="categorie-header">
+        <span class="categorie-nom">Genre</span>
+        <span class="categorie-chevron">›</span>
+      </div>
+      <div class="categorie-liste">
+        <div class="categorie-liste-inner">
+          ${genres.map(g => `
+            <div class="option" data-value="${g}">
+              <span class="option-label">${g}</span>
+              <span class="option-check"><svg viewBox="0 0 24 24"><polyline points="4,12 10,18 20,6"/></svg></span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    
+    <div class="categorie" data-cat="marque">
+      <div class="categorie-header">
+        <span class="categorie-nom">Marque</span>
+        <span class="categorie-chevron">›</span>
+      </div>
+      <div class="categorie-liste">
+        <div class="categorie-liste-inner">
+          ${marques.map(m => `
+            <div class="option" data-value="${m}">
+              <span class="option-label">${brandDisplay[m] || m}</span>
+              <span class="option-check"><svg viewBox="0 0 24 24"><polyline points="4,12 10,18 20,6"/></svg></span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    
+    <div class="categorie" data-cat="senteur">
+      <div class="categorie-header">
+        <span class="categorie-nom">Senteur</span>
+        <span class="categorie-chevron">›</span>
+      </div>
+      <div class="categorie-liste">
+        <div class="categorie-liste-inner">
+          ${senteurs.map(s => `
+            <div class="option" data-value="${s}">
+              <span class="option-label">${s}</span>
+              <span class="option-check"><svg viewBox="0 0 24 24"><polyline points="4,12 10,18 20,6"/></svg></span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  
+  // Attacher les événements aux catégories et options
+  document.querySelectorAll('.categorie-header').forEach(header => {
+    header.addEventListener('click', () => {
+      header.parentElement.classList.toggle('open');
+    });
+  });
+  
+  document.querySelectorAll('.option').forEach(option => {
+    option.addEventListener('click', () => {
+      const cat = option.closest('.categorie').dataset.cat;
+      const value = option.dataset.value;
+      if (option.classList.contains('selected')) {
+        option.classList.remove('selected');
+        activeFilters[cat] = activeFilters[cat].filter(v => v !== value);
+      } else {
+        option.classList.add('selected');
+        activeFilters[cat].push(value);
+      }
+      applyFilters();
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDU DE LA GRILLE
+// ═══════════════════════════════════════════════════════════
+
+function renderGrille(items) {
+  const grille = document.getElementById('grille');
+  grille.innerHTML = '';
+  
+  if (items.length === 0) {
+    grille.innerHTML = '<div class="empty">Aucun parfum ne correspond à cette recherche.</div>';
+    document.getElementById('compteur').textContent = 'Aucun résultat';
+    return;
+  }
+  
+  document.getElementById('compteur').textContent = `${items.length} parfum${items.length > 1 ? 's' : ''}`;
+  
+  items.forEach((p, idx) => {
+    const senteursHtml = p.senteurs.map((s, i) =>
+      `<span>${s}</span>${i < p.senteurs.length - 1 ? '<span class="sep">·</span>' : ''}`
+    ).join('');
+    
+    const carte = document.createElement('div');
+    carte.className = 'carte';
+    // Animation seulement sur les 20 premières cartes pour éviter la lenteur
+    if (idx < 20) {
+      carte.style.animationDelay = `${0.02 + idx * 0.03}s`;
+    } else {
+      carte.style.animation = 'none';
+      carte.style.opacity = '1';
+    }
+    
+    const infoLine = [p.type, p.contenance].filter(x => x).join(' · ');
+    
+    carte.innerHTML = `
+      <div>
+        <div class="carte-marque">${brandDisplay[p.marque] || p.marque}</div>
+        <h3 class="carte-nom">${p.nom}</h3>
+      </div>
+      <div>
+        ${infoLine ? `<div class="carte-info">${infoLine}</div>` : ''}
+        <div class="carte-senteurs">${senteursHtml}</div>
+      </div>
+    `;
+    carte.addEventListener('click', () => openModal(p));
+    grille.appendChild(carte);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// APPLICATION DES FILTRES
+// ═══════════════════════════════════════════════════════════
+
+function applyFilters() {
+  let filtered = parfums;
+  
+  if (activeFilters.genre.length > 0) {
+    filtered = filtered.filter(p => activeFilters.genre.includes(p.genre));
+  }
+  if (activeFilters.marque.length > 0) {
+    filtered = filtered.filter(p => activeFilters.marque.includes(p.marque));
+  }
+  if (activeFilters.senteur.length > 0) {
+    filtered = filtered.filter(p => p.senteurs.some(s => activeFilters.senteur.includes(s)));
+  }
+  
+  const searchTerm = document.getElementById('search').value.toLowerCase().trim();
+  if (searchTerm) {
+    filtered = filtered.filter(p => {
+      const searchable = [
+        p.nom, p.marque, ...p.senteurs, p.notes, p.description, p.genre
+      ].join(' ').toLowerCase();
+      return searchable.includes(searchTerm);
+    });
+  }
+  
+  renderGrille(filtered);
+  renderChips();
+}
+
+function renderChips() {
+  const container = document.getElementById('chips');
+  container.innerHTML = '';
+  
+  const allChips = [
+    ...activeFilters.genre.map(v => ({ cat: 'genre', value: v, label: v })),
+    ...activeFilters.marque.map(v => ({ cat: 'marque', value: v, label: brandDisplay[v] || v })),
+    ...activeFilters.senteur.map(v => ({ cat: 'senteur', value: v, label: v }))
+  ];
+  
+  allChips.forEach(chip => {
+    const el = document.createElement('div');
+    el.className = 'chip';
+    el.innerHTML = `${chip.label} <span class="chip-close">×</span>`;
+    el.querySelector('.chip-close').addEventListener('click', (e) => {
+      e.stopPropagation();
+      activeFilters[chip.cat] = activeFilters[chip.cat].filter(v => v !== chip.value);
+      document.querySelectorAll(`.categorie[data-cat="${chip.cat}"] .option[data-value="${chip.value}"]`)
+        .forEach(o => o.classList.remove('selected'));
+      applyFilters();
+    });
+    container.appendChild(el);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════════════
+
+function openModal(parfum) {
+  document.getElementById('modal-marque').textContent = brandDisplay[parfum.marque] || parfum.marque;
+  document.getElementById('modal-nom').textContent = parfum.nom;
+  
+  const sousTitreParts = [parfum.type, parfum.contenance, parfum.genre].filter(x => x);
+  document.getElementById('modal-sous-titre').textContent = sousTitreParts.join(' · ');
+  
+  document.getElementById('modal-senteur').textContent = parfum.senteurs.join(' · ');
+  document.getElementById('modal-notes').textContent = parfum.notes || '—';
+  document.getElementById('modal-description').textContent = parfum.description || '';
+  
+  // Génération de l'URL de redirection vers le site officiel
+  const site = brandSite[parfum.marque] || '';
+  if (site) {
+    const queryParts = [parfum.nom];
+    if (parfum.type) queryParts.push(parfum.type);
+    if (parfum.contenance) queryParts.push(parfum.contenance);
+    const query = queryParts.join(' ') + ' site:' + site;
+    const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+    document.getElementById('modal-link').href = searchUrl;
+    document.getElementById('modal-link').style.display = 'block';
+  } else {
+    document.getElementById('modal-link').style.display = 'none';
+  }
+  
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ═══════════════════════════════════════════════════════════
+// GESTION DU PANNEAU DES FILTRES
+// ═══════════════════════════════════════════════════════════
+
+const hamburger = document.getElementById('hamburger');
+const panneau = document.getElementById('panneau');
+const panneauBackdrop = document.getElementById('panneau-backdrop');
+const panneauClose = document.getElementById('panneau-close');
+
+function openPanneau() {
+  panneau.classList.add('open');
+  panneauBackdrop.classList.add('open');
+  hamburger.classList.add('on-white');
+}
+function closePanneau() {
+  panneau.classList.remove('open');
+  panneauBackdrop.classList.remove('open');
+  hamburger.classList.remove('on-white');
+}
+
+hamburger.addEventListener('click', () => {
+  panneau.classList.contains('open') ? closePanneau() : openPanneau();
+});
+panneauClose.addEventListener('click', closePanneau);
+panneauBackdrop.addEventListener('click', closePanneau);
+
+// ═══════════════════════════════════════════════════════════
+// ÉVÉNEMENTS
+// ═══════════════════════════════════════════════════════════
+
+document.getElementById('search').addEventListener('input', applyFilters);
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-overlay') closeModal();
+});
+
+// Scroll behavior (header + hamburger dim)
+let lastScroll = 0;
+let scrollTimer;
+const header = document.getElementById('header');
+
+window.addEventListener('scroll', () => {
+  const currentScroll = window.pageYOffset;
+  
+  if (!panneau.classList.contains('open')) {
+    hamburger.classList.add('dimmed');
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      hamburger.classList.remove('dimmed');
+    }, 400);
+  }
+  
+  if (currentScroll > 100) {
+    if (currentScroll > lastScroll) header.classList.add('hidden');
+    else header.classList.remove('hidden');
+  } else {
+    header.classList.remove('hidden');
+  }
+  lastScroll = currentScroll;
+});
+
+// ═══════════════════════════════════════════════════════════
+// LANCEMENT
+// ═══════════════════════════════════════════════════════════
+
+loadParfums();
+</script>
+
+</body>
+</html>
